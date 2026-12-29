@@ -1,0 +1,15 @@
+services:
+  exporter:
+    build: .
+    restart: unless-stopped
+    ports: ["127.0.0.1:9116:9116"]
+    volumes: ["./devices.yml:/devices.yml:ro"]
+    env_file: .env
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - data:/prometheus
+volumes:
+  data: {}

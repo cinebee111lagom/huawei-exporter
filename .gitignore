@@ -1,0 +1,4 @@
+.env
+*.exe
+/huawei-exporter
+coverage.out
