@@ -1,0 +1,580 @@
+{
+  "title": "华为交换机总览",
+  "uid": "huawei",
+  "schemaVersion": 39,
+  "refresh": "30s",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "device",
+        "label": "设备",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "huawei-prom"
+        },
+        "query": "label_values(up{job=\"huawei\"}, instance)",
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "refresh": 1,
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "name": "port",
+        "label": "端口索引",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "huawei-prom"
+        },
+        "query": "label_values(huawei_interface_oper_status{job=\"huawei\",instance=~\"$device\"}, if_index)",
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "refresh": 1,
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      }
+    ]
+  },
+  "links": [
+    {
+      "type": "link",
+      "title": "全网拓扑",
+      "url": "http://localhost:9116/topology",
+      "targetBlank": true
+    },
+    {
+      "type": "link",
+      "title": "告警",
+      "url": "http://localhost:9090/alerts",
+      "targetBlank": true
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "设备数",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "huawei-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(up{job=\"huawei\",instance=~\"$device\"}) or vector(0)",
+          "legendFormat": "{{instance}}",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "huawei-prom"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "SNMP 可达",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "huawei-prom"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(huawei_snmp_reachable{job=\"huawei\",instance=~\"$device\"} == 1) or vector(0)",
+          "legendFormat": "{{instance}}",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "huawei-prom"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "SNMP 不可达",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "huawei-prom"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(huawei_snmp_reachable{job=\"huawei\",instance=~\"$device\"} == 0) or vector(0)",
+          "legendFormat": "{{instance}}",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "huawei-prom"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "HTTP 失败",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "huawei-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(up{job=\"huawei\",instance=~\"$device\"} == 0) or vector(0)",
+          "legendFormat": "{{instance}}",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "huawei-prom"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "端口 Up",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "huawei-prom"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(huawei_interface_oper_status{job=\"huawei\",instance=~\"$device\"} == 1) or vector(0)",
+          "legendFormat": "{{instance}}",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "huawei-prom"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "端口 Down",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "huawei-prom"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(huawei_interface_oper_status{job=\"huawei\",instance=~\"$device\"} == 2) or vector(0)",
+          "legendFormat": "{{instance}}",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "huawei-prom"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "设备采集状态 · 1 正常 / 0 异常",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "huawei-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "huawei_up{job=\"huawei\",instance=~\"$device\"} or (up{job=\"huawei\",instance=~\"$device\"} == 0)",
+          "legendFormat": "{{instance}}",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "huawei-prom"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 8,
+      "title": "SNMP 运行时间",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "huawei-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "huawei_uptime_seconds{job=\"huawei\",instance=~\"$device\"}",
+          "legendFormat": "{{instance}}",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "huawei-prom"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 9,
+      "title": "CPU 使用率",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "huawei-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "huawei_cpu_percent{job=\"huawei\",instance=~\"$device\"}",
+          "legendFormat": "{{instance}} · {{entity_index}}",
+          "instant": false,
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "huawei-prom"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "title": "内存使用率",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "huawei-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 9,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "huawei_memory_percent{job=\"huawei\",instance=~\"$device\"}",
+          "legendFormat": "{{instance}} · {{entity_index}}",
+          "instant": false,
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "huawei-prom"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "title": "端口流量 · 最近两次采样",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "huawei-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 17,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "8 * irate(huawei_interface_receive_bytes_total{job=\"huawei\",instance=~\"$device\",if_index=~\"$port\"}[2m])",
+          "legendFormat": "入 {{instance}} / {{if_index}}",
+          "instant": false,
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "huawei-prom"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "8 * irate(huawei_interface_transmit_bytes_total{job=\"huawei\",instance=~\"$device\",if_index=~\"$port\"}[2m])",
+          "legendFormat": "出 {{instance}} / {{if_index}}",
+          "instant": false,
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "huawei-prom"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps"
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "title": "各设备端口数量",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "huawei-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 26,
+        "w": 24,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(instance) (huawei_interface_oper_status{job=\"huawei\",instance=~\"$device\"} == bool 1)",
+          "legendFormat": "Up {{instance}}",
+          "instant": false,
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "huawei-prom"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "sum by(instance) (huawei_interface_oper_status{job=\"huawei\",instance=~\"$device\"} == bool 2)",
+          "legendFormat": "Down {{instance}}",
+          "instant": false,
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "huawei-prom"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    }
+  ]
+}

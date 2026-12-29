@@ -138,6 +138,7 @@ func collect(ctx context.Context, id string, d Device, r *p.Registry) error {
 			return fmt.Errorf("empty column %s", col.oid)
 		}
 	}
+	optional(c, r)
 	return nil
 }
 
@@ -145,6 +146,7 @@ type poll func(context.Context, string, Device, *p.Registry) error
 
 func handler(ds map[string]Device, fn poll) http.Handler {
 	mux := http.NewServeMux()
+	netmap := topology(mux, ds)
 	mux.Handle("GET /metrics", promhttp.Handler())
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { fmt.Fprintln(w, "ok") })
 	slots := make(chan struct{}, 16)
@@ -167,15 +169,25 @@ func handler(ds map[string]Device, fn poll) http.Handler {
 		defer cancel()
 		r := p.NewRegistry()
 		up := p.NewGauge(p.GaugeOpts{Name: "huawei_up", Help: "Whether all required SNMP queries succeeded."})
-		if e := fn(ctx, id, d, r); e != nil {
+		reachable := p.NewGauge(p.GaugeOpts{Name: "huawei_snmp_reachable", Help: "Whether sysUpTime was readable."})
+		e := fn(ctx, id, d, r)
+		netmap.record(id, r, e == nil)
+		if e != nil {
+			fs, _ := r.Gather()
+			for _, f := range fs {
+				if f.GetName() == "huawei_uptime_seconds" {
+					reachable.Set(1)
+				}
+			}
 			log.Printf("target=%s: %v", id, e)
 			r = p.NewRegistry()
 		} else {
 			up.Set(1)
+			reachable.Set(1)
 		}
 		duration := p.NewGauge(p.GaugeOpts{Name: "huawei_scrape_duration_seconds", Help: "SNMP collection time."})
 		duration.Set(time.Since(start).Seconds())
-		r.MustRegister(up, duration)
+		r.MustRegister(up, duration, reachable)
 		promhttp.HandlerFor(r, promhttp.HandlerOpts{}).ServeHTTP(w, q)
 	})
 	return mux

@@ -1,0 +1,21 @@
+groups:
+  - name: huawei
+    rules:
+      - alert: HuaweiDeviceOffline
+        expr: huawei_snmp_reachable{job="huawei"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: '{{ $labels.instance }} 连续两分钟无法读取 SNMP 运行时间，请检查设备、网络和凭据'
+      - alert: HuaweiCollectionIncomplete
+        expr: (huawei_up{job="huawei"} == 0) and (huawei_snmp_reachable{job="huawei"} == 1)
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: '{{ $labels.instance }} 可达但采集不完整'
+      - alert: HuaweiProbeFailed
+        expr: up{job=~"huawei|exporter"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: '{{ $labels.instance }} HTTP 抓取失败'

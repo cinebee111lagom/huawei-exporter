@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>全网拓扑</title>
+<style>body{background:#101825;color:#e8efff;font:15px system-ui;margin:3vw}main{display:flex;flex-wrap:wrap;gap:24px}svg{width:min(800px,90vw);background:#152132;border-radius:18px}text{fill:white;font-size:13px}aside{flex:1;min-width:240px}p{padding:12px;background:#1d2c40;border-radius:8px;overflow-wrap:anywhere}input{padding:10px;background:#101825;color:white;border:1px solid #55718c}</style>
+<h1>全网拓扑 · LLDP</h1>
+<div id="stamp"></div><p>🟢 采集正常　🔴 采集失败　⚪ 超过 90 秒未更新或未纳管　虚线为上次记录</p>
+<main><svg id="map"></svg><aside><input id="filter" placeholder="筛选设备或邻居"><section id="list"></section></aside></main>
+<script>
+const el=id=>document.getElementById(id)
+let data={}
+function draw(){
+ const svg=el('map'),list=el('list');svg.replaceChildren();list.replaceChildren()
+ const ids=new Set(Object.keys(data)),edges=[]
+ for(const [id,n] of Object.entries(data))for(const [peer,ports] of Object.entries(n.Links||{})){
+ ids.add(peer);edges.push([id,peer,ports.join(', ')])
+ }
+ const size=Math.max(680,ids.size*72),r=size/2
+ svg.setAttribute('viewBox','0 0 '+size+' '+size)
+ function add(tag,attrs,label=''){let x=document.createElementNS(svg.namespaceURI,tag);for(let k in attrs)x.setAttribute(k,attrs[k]);x.textContent=label;svg.append(x);return x}
+ const xy=new Map(),fresh=id=>Date.now()/1000-data[id]?.At<90
+ Array.from(ids).sort().forEach((id,i)=>{const a=2*Math.PI*i/ids.size;xy.set(id,[r+(r-115)*Math.cos(a),r+(r-115)*Math.sin(a)])})
+ for(const [id,peer,port] of edges){
+ const [x1,y1]=xy.get(id),[x2,y2]=xy.get(peer),live=fresh(id)&&data[id].Up
+ add('line',{x1,y1,x2,y2,stroke:live?'#5daef5':'#72829b','stroke-width':2,'stroke-dasharray':live?'':'6 6'})
+ const label=id+'  ·  端口 '+port+' → '+peer+(live?'':' （历史）')
+ if(label.toLowerCase().includes(el('filter').value.toLowerCase())){
+ const p=document.createElement('p');p.textContent=label;list.append(p)}
+ }
+ for(const [id,[x,y]] of xy){
+ add('circle',{cx:x,cy:y,r:12,fill:!fresh(id)?'#8899ad':data[id].Up?'#44ddb1':'#ff685f'})
+ add('text',{x,y:y+30,'text-anchor':'middle'},id)
+ }
+ if(!edges.length)list.textContent='暂无 LLDP 邻居记录，请检查采集与 LLDP 配置。'
+}
+async function refresh(){try{const res=await fetch('/network');if(!res.ok)throw Error();data=await res.json();draw();el('stamp').textContent='刷新于 '+new Date().toLocaleTimeString()}catch{el('stamp').textContent='刷新失败，显示上次快照';draw()}}
+el('filter').oninput=draw;refresh();setInterval(refresh,15000)
+</script></html>
